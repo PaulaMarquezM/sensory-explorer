@@ -17,7 +17,29 @@ import mapBackgroundImage from '../assets/mapa-bosque-textura.png';
 const ENABLE_EDUCATIONAL_POPUPS = false;
 const ENABLE_SMELL_PARTICLES = false;
 
+const generateRandomTraps = (count, canvasWidth, canvasHeight, safeZone) => {
+  const newTraps = [];
+  for (let i = 0; i < count; i++) {
+    let x, y, tooClose;
+    do {
+      x = Math.random() * (canvasWidth - 100) + 50; // Evita los bordes
+      y = Math.random() * (canvasHeight - 100) + 50;
+      // Comprueba si la trampa está demasiado cerca del centro (donde empieza el jugador)
+      const distFromCenter = Math.sqrt(Math.pow(x - safeZone.x, 2) + Math.pow(y - safeZone.y, 2));
+      tooClose = distFromCenter < safeZone.radius;
+    } while (tooClose);
+
+    newTraps.push({
+      x,
+      y,
+      type: Math.random() > 0.5 ? 'espinas' : 'pantano', // El tipo también es aleatorio
+    });
+  }
+  return newTraps;
+};
+
 function Game({ onExit }) {
+  const [traps] = useState(() => generateRandomTraps(3, 800, 600, { x: 400, y: 300, radius: 150 }));
   const canvasRef = useRef(null)
   const containerRef = useRef(null)
   const [playerPos, setPlayerPos] = useState({ x: 400, y: 300 })
@@ -25,11 +47,6 @@ function Game({ onExit }) {
     x: Math.random() * 700 + 50, 
     y: Math.random() * 500 + 50 
   })
-  const [traps] = useState([
-    { x: 200, y: 150, type: 'pantano' },
-    { x: 600, y: 400, type: 'espinas' },
-    { x: 350, y: 500, type: 'pantano' }
-  ])
   const [distance, setDistance] = useState(0)
   const [gameWon, setGameWon] = useState(null)
   const [audioEnabled, setAudioEnabled] = useState(false)
